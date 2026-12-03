@@ -1,0 +1,1064 @@
+:root {
+  color-scheme: dark;
+  --panel-surface: rgba(8, 14, 29, 0.88);
+  --panel-border-soft: rgba(142, 180, 255, 0.22);
+  --accent-blue: #83b7ff;
+  --accent-gold: #ffd36a;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #050812;
+  color: #eef4ff;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  overscroll-behavior: none;
+}
+
+body {
+  -webkit-tap-highlight-color: transparent;
+}
+
+canvas {
+  display: block;
+  cursor: default !important;
+  touch-action: none;
+}
+
+.controls,
+.celestial-panel,
+.planet-info-card {
+  color: #eef4ff;
+  background: var(--panel-surface);
+  border: 1px solid var(--panel-border-soft);
+  border-radius: 14px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.38);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+#uiControls {
+  position: fixed;
+  z-index: 1200;
+  top: 14px;
+  left: 14px;
+  right: auto;
+  width: min(330px, calc(100vw - 28px));
+  min-width: 0;
+  max-height: 58dvh;
+  font-size: 13px;
+}
+
+#uiControls .control-header,
+#celestialPanel .celestial-header {
+  min-height: 48px;
+  padding: 0 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+}
+
+#uiControls .control-header h3,
+#celestialPanel .celestial-header h4 {
+  width: 100%;
+  margin: 0;
+  color: #f5f8ff;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.control-toggle-icon,
+.toggle-icon {
+  width: 26px;
+  height: 26px;
+  flex: 0 0 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-blue);
+  border: 1px solid var(--panel-border-soft);
+  border-radius: 50%;
+  line-height: 1;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+#uiControls .control-content {
+  max-height: calc(58dvh - 48px);
+  padding: 0 12px 12px;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+#uiControls.collapsed .control-content {
+  max-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  overflow: hidden;
+}
+
+#uiControls .control-group {
+  margin: 0;
+  padding: 10px 2px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+#uiControls .control-group label {
+  display: block;
+  margin-bottom: 7px;
+  color: #aebbd2;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+#uiControls button,
+#celestialPanel button,
+.planet-info-card button {
+  min-height: 34px;
+  padding: 7px 10px;
+  color: #edf4ff;
+  background: rgba(105, 145, 210, 0.13);
+  border: 1px solid rgba(142, 180, 255, 0.2);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, transform 140ms ease;
+}
+
+#uiControls button:hover,
+#celestialPanel button:hover,
+.planet-info-card button:hover {
+  background: rgba(105, 145, 210, 0.26);
+  border-color: rgba(142, 180, 255, 0.48);
+}
+
+#uiControls button:active,
+#celestialPanel button:active,
+.planet-info-card button:active {
+  transform: translateY(1px);
+}
+
+#uiControls button.active,
+#celestialPanel button.active {
+  color: #fff;
+  background: rgba(68, 128, 226, 0.36);
+  border-color: rgba(142, 180, 255, 0.62);
+}
+
+#uiControls input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent-blue);
+}
+
+#speedValue,
+#bloomValue,
+#volumeValue {
+  display: inline-block;
+  margin-top: 3px;
+  color: var(--accent-gold);
+  font-variant-numeric: tabular-nums;
+}
+
+#uiControls .follow-sun-btn {
+  width: 100%;
+}
+
+#celestialPanel {
+  position: fixed;
+  z-index: 1600;
+  top: 14px;
+  right: 14px;
+  left: auto;
+  width: min(340px, calc(100vw - 28px));
+  min-width: 0;
+  max-height: 58dvh;
+  overflow: hidden;
+}
+
+#celestialPanel .celestial-content {
+  max-height: calc(58dvh - 50px);
+  overflow: auto;
+}
+
+#celestialPanel.collapsed .celestial-content {
+  max-height: 0;
+  overflow: hidden;
+}
+
+#celestialPanel .celestial-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  padding: 9px 11px;
+}
+
+#planetList {
+  padding: 0 10px 10px;
+}
+
+#planetList .category-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 7px 9px;
+  color: var(--accent-gold);
+  background: rgba(13, 23, 43, 0.97);
+  border-color: rgba(255, 211, 106, 0.16);
+  font-size: 10px;
+}
+
+#planetList .planet-item {
+  padding: 8px 9px;
+  border-bottom-color: rgba(255, 255, 255, 0.07);
+  font-size: 11px;
+}
+
+#planetList .planet-item:hover {
+  transform: none;
+  background: rgba(105, 145, 210, 0.13);
+  box-shadow: none;
+}
+
+#planetList .planet-item strong {
+  font-size: 12px;
+}
+
+.planet-info-card {
+  position: fixed;
+  z-index: 1500;
+  top: auto;
+  right: auto;
+  bottom: 14px;
+  left: 14px;
+  width: min(370px, calc(100vw - 28px));
+  min-width: 0;
+  max-width: none;
+  max-height: min(38dvh, 500px);
+  overflow: hidden;
+  transform: none;
+  animation: none;
+}
+
+.planet-info-header {
+  padding: 12px 14px;
+  background: rgba(33, 54, 91, 0.9);
+  border-bottom: 1px solid var(--panel-border-soft);
+}
+
+.planet-info-title {
+  gap: 8px;
+  padding-right: 28px;
+  font-size: 16px;
+  letter-spacing: 0.06em;
+}
+
+.planet-info-content {
+  max-height: calc(min(38dvh, 500px) - 53px);
+  padding: 12px;
+}
+
+.info-grid {
+  gap: 7px;
+}
+
+.info-item {
+  padding: 8px;
+  border-color: rgba(142, 180, 255, 0.14);
+}
+
+.info-item-label {
+  font-size: 9px;
+}
+
+.info-item-value,
+.planet-description {
+  font-size: 12px;
+}
+
+.planet-description {
+  padding: 10px;
+}
+
+.info-section {
+  margin-bottom: 12px;
+}
+
+.info-section h4 {
+  font-size: 11px;
+}
+
+.follow-planet-btn {
+  width: 100%;
+}
+
+.controls-info {
+  display: none;
+}
+
+#showUIBtn {
+  position: fixed;
+  z-index: 1800;
+  top: 14px;
+  left: 14px;
+  right: auto;
+}
+
+#simulationRate {
+  position: fixed;
+  z-index: 1000;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  left: 50%;
+  padding: 8px 13px;
+  color: #eaf3ff;
+  background: rgba(8, 14, 29, 0.84);
+  border: 1px solid var(--panel-border-soft);
+  border-radius: 999px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  transform: translateX(-50%);
+  pointer-events: none;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.planet-label,
+.moon-label {
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+@media (max-width: 680px) {
+  #uiControls {
+    top: max(8px, env(safe-area-inset-top));
+    left: max(8px, env(safe-area-inset-left));
+    width: calc(50vw - 14px);
+    max-height: 42dvh;
+    border-radius: 12px;
+  }
+
+  #uiControls .control-header,
+  #celestialPanel .celestial-header {
+    min-height: 42px;
+    padding: 0 9px;
+  }
+
+  #uiControls .control-header h3,
+  #celestialPanel .celestial-header h4 {
+    font-size: 10px;
+    letter-spacing: 0.05em;
+  }
+
+  #uiControls .control-content {
+    max-height: calc(42dvh - 44px);
+    padding: 0 8px 8px;
+  }
+
+  #uiControls .control-group {
+    padding: 7px 0;
+  }
+
+  #uiControls .control-group label {
+    margin-bottom: 5px;
+    font-size: 9px;
+  }
+
+  #uiControls button,
+  #celestialPanel button {
+    min-height: 36px;
+    padding: 6px;
+    font-size: 10px;
+  }
+
+  #uiControls .control-group:nth-of-type(3),
+  #uiControls .control-group:nth-of-type(5),
+  #uiControls .control-group:nth-of-type(6),
+  #uiControls .control-group:nth-of-type(7) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  #uiControls .control-group:nth-of-type(3) label,
+  #uiControls .control-group:nth-of-type(5) label,
+  #uiControls .control-group:nth-of-type(6) label,
+  #uiControls .control-group:nth-of-type(7) label {
+    grid-column: 1 / -1;
+  }
+
+  #uiControls .control-group:nth-of-type(3) button,
+  #uiControls .control-group:nth-of-type(5) button,
+  #uiControls .control-group:nth-of-type(6) button,
+  #uiControls .control-group:nth-of-type(7) button {
+    width: 100%;
+    margin: 0;
+  }
+
+  #celestialPanel {
+    top: max(8px, env(safe-area-inset-top));
+    right: max(8px, env(safe-area-inset-right));
+    width: calc(50vw - 14px);
+    max-height: 42dvh;
+    border-radius: 12px;
+  }
+
+  #celestialPanel .celestial-content {
+    max-height: calc(42dvh - 44px);
+  }
+
+  #celestialPanel .celestial-controls {
+    grid-template-columns: 1fr;
+    gap: 5px;
+    padding: 7px;
+  }
+
+  #planetList {
+    padding: 0 7px 7px;
+  }
+
+  #planetList .planet-item {
+    padding: 7px;
+    font-size: 10px;
+  }
+
+  #planetList .planet-item strong {
+    font-size: 11px;
+  }
+
+  #planetList .planet-item small {
+    font-size: 9px;
+  }
+
+  .planet-info-card {
+    top: 50%;
+    right: auto;
+    bottom: auto;
+    right: max(8px, env(safe-area-inset-right));
+    left: 38px;
+    width: auto;
+    max-width: 320px;
+    max-height: 43dvh;
+    border-radius: 12px;
+    transform: translateY(-50%);
+  }
+
+  .planet-info-header {
+    padding: 9px 11px;
+  }
+
+  .planet-info-title {
+    font-size: 14px;
+  }
+
+  .planet-info-content {
+    max-height: calc(43dvh - 44px);
+    padding: 9px;
+  }
+
+  .info-grid {
+    gap: 5px;
+  }
+
+  .info-item {
+    padding: 6px;
+  }
+
+  .info-item-label {
+    font-size: 8px;
+  }
+
+  .info-item-value,
+  .planet-description {
+    font-size: 10px;
+  }
+
+  .moon-item {
+    padding: 6px 0;
+  }
+
+  .follow-moon-btn {
+    min-height: 32px !important;
+    margin-left: 6px;
+    padding: 5px !important;
+    font-size: 9px !important;
+  }
+
+  #showUIBtn {
+    top: max(8px, env(safe-area-inset-top));
+    left: max(8px, env(safe-area-inset-left));
+  }
+
+  #simulationRate {
+    bottom: max(8px, env(safe-area-inset-bottom));
+    padding: 7px 11px;
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+:root {
+  --panel-surface: rgba(8, 7, 5, 0.94);
+  --panel-border-soft: rgba(224, 180, 62, 0.28);
+  --accent-blue: #e0b43e;
+  --accent-gold: #f2c95e;
+}
+
+#uiControls .control-header,
+#celestialPanel .celestial-header,
+.planet-info-header {
+  background: linear-gradient(135deg, rgba(48, 36, 11, 0.98), rgba(17, 15, 9, 0.98));
+  border-color: var(--panel-border-soft);
+}
+
+#uiControls button,
+#celestialPanel button,
+.planet-info-card button {
+  color: #eee7d7;
+  background: rgba(194, 147, 38, 0.1);
+  border-color: rgba(224, 180, 62, 0.24);
+}
+
+#uiControls button:hover,
+#celestialPanel button:hover,
+.planet-info-card button:hover {
+  background: rgba(194, 147, 38, 0.2);
+  border-color: rgba(242, 201, 94, 0.5);
+}
+
+#uiControls button.active,
+#celestialPanel button.active,
+.planet-info-card .follow-planet-btn.following {
+  color: #fff4d5;
+  background: rgba(160, 115, 24, 0.42);
+  border-color: rgba(242, 201, 94, 0.58);
+}
+
+#celestialPanel .toggle-icon,
+.control-toggle-icon {
+  color: var(--accent-gold);
+  border-color: var(--panel-border-soft);
+}
+
+#uiControls.collapsed .control-toggle-icon {
+  transform: none;
+}
+
+#celestialPanel.collapsed .toggle-icon {
+  transform: none;
+}
+
+#planetList .category-header {
+  color: var(--accent-gold);
+  background: rgba(42, 32, 10, 0.97);
+}
+
+#planetList .planet-item strong {
+  color: #e9c96f;
+}
+
+#planetList .planet-item:hover {
+  background: rgba(194, 147, 38, 0.12);
+}
+
+.planet-info-card {
+  top: 50%;
+  right: auto;
+  bottom: auto;
+  left: 38px;
+  width: min(360px, calc(100vw - 54px));
+  min-width: 0;
+  max-height: 78dvh;
+  overflow-y: auto;
+  background: linear-gradient(145deg, rgba(10, 9, 7, 0.97), rgba(24, 18, 8, 0.97));
+  border-color: var(--panel-border-soft);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.58), 0 0 24px rgba(224, 180, 62, 0.08);
+  transform: translateY(-50%);
+  transition: transform 220ms ease;
+}
+
+#planetInfoCard {
+  width: min(360px, calc(100vw - 54px));
+  min-width: 0;
+  max-width: none;
+}
+
+.planet-info-card.is-collapsed {
+  transform: translateX(calc(-100% - 38px)) translateY(-50%);
+  pointer-events: none;
+}
+
+.planet-info-header {
+  border-bottom-color: var(--panel-border-soft);
+}
+
+.planet-info-header .close-btn {
+  top: 50%;
+  right: 12px;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  min-height: 34px;
+  place-items: center;
+  padding: 0;
+  border-radius: 50%;
+  line-height: 1;
+  transform: translateY(-50%);
+}
+
+.planet-info-header .close-btn svg {
+  display: block;
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.planet-info-header .close-btn:hover {
+  transform: translateY(-50%) scale(1.1);
+}
+
+.planet-info-content {
+  max-height: none;
+  overflow-y: visible;
+}
+
+.planet-info-card .moons-section {
+  background: rgba(194, 147, 38, 0.06);
+  border-color: rgba(224, 180, 62, 0.18);
+}
+
+.planet-info-card .moon-item {
+  border-bottom-color: rgba(224, 180, 62, 0.14);
+}
+
+.planet-info-card .moon-name {
+  color: #e9c96f;
+}
+
+.planet-info-card .follow-moon-btn {
+  color: #f2dfb3;
+  background: rgba(194, 147, 38, 0.14);
+  border-color: rgba(224, 180, 62, 0.3);
+}
+
+.planet-info-card .follow-moon-btn:hover {
+  background: rgba(194, 147, 38, 0.26);
+  border-color: rgba(242, 201, 94, 0.58);
+  box-shadow: 0 3px 10px rgba(224, 180, 62, 0.12);
+}
+
+.info-item {
+  background: rgba(255, 255, 255, 0.025);
+  border-color: rgba(224, 180, 62, 0.16);
+}
+
+.planet-description {
+  background: rgba(194, 147, 38, 0.07);
+  border-color: rgba(224, 180, 62, 0.16);
+}
+
+#togglePlanetInfo[hidden] {
+  display: none !important;
+}
+
+.details-toggle {
+  position: fixed;
+  top: 50%;
+  left: 8px;
+  z-index: 1501;
+  display: grid;
+  width: 26px;
+  height: 48px;
+  place-items: center;
+  padding: 0;
+  color: var(--accent-gold);
+  background: rgba(10, 9, 7, 0.96);
+  border: 1px solid var(--panel-border-soft);
+  border-radius: 8px;
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.details-toggle:hover {
+  background: rgba(194, 147, 38, 0.2);
+}
+
+.details-chevron {
+  width: 8px;
+  height: 8px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateX(-1px) rotate(-45deg);
+  transition: transform 180ms ease;
+}
+
+.details-toggle[aria-expanded="true"] .details-chevron {
+  transform: translateX(1px) rotate(135deg);
+}
+
+.quick-actions {
+  position: fixed;
+  z-index: 1700;
+  top: 64px;
+  left: 14px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px;
+  background: rgba(10, 9, 7, 0.9);
+  border: 1px solid var(--panel-border-soft);
+  border-radius: 999px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.quick-action-btn {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  padding: 0;
+  color: #f2c95e;
+  background: rgba(194, 147, 38, 0.1);
+  border: 1px solid rgba(224, 180, 62, 0.28);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, transform 140ms ease;
+}
+
+.quick-action-btn:hover,
+.quick-action-btn.active {
+  background: rgba(194, 147, 38, 0.28);
+  border-color: rgba(242, 201, 94, 0.68);
+}
+
+.quick-action-btn:active {
+  transform: translateY(1px);
+}
+
+.quick-action-icon {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.quick-action-icon.icon-pause,
+.quick-action-icon.icon-play {
+  fill: currentColor;
+  stroke: none;
+}
+
+.quick-action-btn .icon-play {
+  display: none;
+}
+
+.quick-action-btn.is-paused .icon-pause {
+  display: none;
+}
+
+.quick-action-btn.is-paused .icon-play {
+  display: block;
+}
+
+.quick-action-btn.is-enabled {
+  color: #fff3cc;
+  background: rgba(242, 201, 94, 0.32);
+  box-shadow: 0 0 12px rgba(242, 201, 94, 0.25);
+}
+
+@media (max-width: 680px) {
+  .planet-info-card {
+    left: 38px;
+    right: auto;
+    width: min(320px, calc(100vw - 54px));
+    max-height: 70dvh;
+  }
+
+  .quick-actions {
+    top: calc(max(8px, env(safe-area-inset-top)) + 44px);
+    left: max(8px, env(safe-area-inset-left));
+    gap: 5px;
+    padding: 4px;
+  }
+
+  .quick-action-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  #planetInfoCard {
+    width: min(320px, calc(100vw - 54px));
+  }
+
+  .planet-info-card.is-collapsed {
+    transform: translateX(calc(-100% - 38px)) translateY(-50%);
+  }
+
+  .planet-info-content {
+    max-height: none;
+  }
+}
+
+@media (max-width: 320px) {
+  .quick-actions {
+    gap: 3px;
+    padding: 3px;
+  }
+
+  .quick-action-btn {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+#uiControls {
+  top: auto;
+  right: auto;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  left: 50%;
+  width: min(1000px, calc(100vw - 28px));
+  max-height: 42dvh;
+  background: rgba(10, 13, 20, 0.96);
+  border-color: rgba(224, 180, 62, 0.2);
+  border-radius: 3px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5);
+  transform: translateX(-50%);
+}
+
+#uiControls .control-header {
+  min-height: 44px;
+  padding: 6px 14px;
+  background: rgba(13, 17, 25, 0.98);
+  border-bottom: 1px solid rgba(224, 180, 62, 0.16);
+}
+
+#uiControls .control-header h3 {
+  gap: 18px;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.control-heading-copy {
+  display: grid;
+  gap: 3px;
+}
+
+.control-heading-copy small {
+  color: var(--accent-gold);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+}
+
+.control-heading-copy > span {
+  color: #f0eee8;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.control-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: auto;
+  color: #a7aba2;
+  font: 600 9px/1 Consolas, "Courier New", monospace;
+  letter-spacing: 0.08em;
+}
+
+.control-status i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #89b99b;
+  box-shadow: 0 0 9px rgba(137, 185, 155, 0.7);
+}
+
+#uiControls .control-content {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0 12px;
+  max-height: calc(42dvh - 44px);
+  padding: 0 14px 10px;
+}
+
+#uiControls .control-group {
+  min-width: 0;
+  padding: 8px 2px;
+  border-top-color: rgba(224, 180, 62, 0.12);
+}
+
+#uiControls .control-group label {
+  color: #a7a7a4;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+}
+
+#uiControls button {
+  min-height: 32px;
+  color: #d7d6d1;
+  background: rgba(255, 255, 255, 0.025);
+  border-color: rgba(224, 180, 62, 0.18);
+  border-radius: 2px;
+}
+
+#uiControls button:hover,
+#uiControls button.active {
+  color: #f0d7b4;
+  background: rgba(224, 180, 62, 0.08);
+  border-color: rgba(224, 180, 62, 0.42);
+}
+
+#uiControls input[type="range"] {
+  accent-color: #e5b46d;
+}
+
+#uiControls .control-group:nth-of-type(3) {
+  display: grid;
+  grid-column: span 2;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-content: end;
+  align-items: end;
+  gap: 6px;
+}
+
+#uiControls .control-group:nth-of-type(3) button {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding-right: 5px;
+  padding-left: 5px;
+}
+
+#uiControls .control-group:nth-of-type(7) {
+  grid-column: span 2;
+}
+
+#uiControls .control-group:nth-of-type(7) button {
+  margin: 0 4px 4px 0;
+}
+
+#uiControls.collapsed .control-content {
+  max-height: 0;
+}
+
+#uiControls .control-toggle-icon {
+  width: 32px;
+  height: 32px;
+  font-size: 19px;
+}
+
+#simulationRate {
+  top: 14px;
+  left: 14px;
+  right: auto;
+  bottom: auto;
+  transform: none;
+}
+
+@media (max-width: 680px) {
+  #uiControls {
+    top: auto;
+    right: 8px;
+    bottom: max(8px, env(safe-area-inset-bottom));
+    left: 8px;
+    width: auto;
+    max-height: 56dvh;
+    transform: none;
+  }
+
+  #uiControls .control-header {
+    min-height: 40px;
+    padding: 5px 9px;
+  }
+
+  #uiControls .control-header h3 {
+    gap: 7px;
+  }
+
+  .control-heading-copy small {
+    font-size: 8px;
+  }
+
+  .control-heading-copy > span {
+    font-size: 13px;
+  }
+
+  .control-status {
+    gap: 4px;
+    font-size: 8px;
+  }
+
+  #uiControls .control-content {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 8px;
+    max-height: calc(56dvh - 40px);
+    padding: 0 8px 8px;
+  }
+
+  #uiControls .control-group {
+    padding: 6px 0;
+  }
+
+  #uiControls .control-group:nth-of-type(3),
+  #uiControls .control-group:nth-of-type(7) {
+    grid-column: 1 / -1;
+  }
+
+  #uiControls .control-group:nth-of-type(7) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  #uiControls .control-group:nth-of-type(3) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  #uiControls .control-group:nth-of-type(3) button {
+    min-height: 32px;
+    font-size: 9px;
+  }
+
+  #uiControls .control-group:nth-of-type(7) button {
+    padding: 6px;
+    font-size: 9px;
+  }
+
+  #simulationRate {
+    top: max(8px, env(safe-area-inset-top));
+    left: max(8px, env(safe-area-inset-left));
+    right: auto;
+    bottom: auto;
+    transform: none;
+  }
+}

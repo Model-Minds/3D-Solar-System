@@ -1,4 +1,4 @@
-import { cpSync, mkdirSync } from "node:fs";
+import { copyFileSync, cpSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
@@ -10,16 +10,14 @@ export default defineConfig({
   publicDir: false,
   build: {
     outDir: "dist",
-    emptyOutDir: true
+    emptyOutDir: true,
   },
   plugins: [{
-    name: "copy-standalone-runtime",
+    name: "copy-standalone-assets",
     closeBundle() {
-      const output = resolve(projectRoot, "dist");
-      mkdirSync(output, { recursive: true });
-      cpSync(resolve(projectRoot, "main.js"), resolve(output, "main.js"));
-      cpSync(resolve(projectRoot, "vendor"), resolve(output, "vendor"), { recursive: true });
-      cpSync(resolve(projectRoot, "public"), resolve(output, "public"), { recursive: true });
+      copyFileSync(resolve(projectRoot, "standalone.js"), resolve(projectRoot, "dist", "standalone.js"));
+      copyFileSync(resolve(projectRoot, "LICENSE"), resolve(projectRoot, "dist", "LICENSE"));
+      cpSync(resolve(projectRoot, "public"), resolve(projectRoot, "dist", "public"), { recursive: true });
     }
   }]
 });

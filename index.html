@@ -1,133 +1,1477 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#070a12">
-  <meta name="description" content="An offline-ready 3D solar system explorer with planet facts, mission controls, and guided tours.">
-  <title>Solar Explorer — Mission Control</title>
-  <link rel="stylesheet" href="./style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#050505" />
+  <title>Solar System Explorer</title>
+  <style>
+    :root {
+      /* NASA Official Colors */
+      --nasa-blue: #b58a25;
+      --nasa-red: #d3a938;
+      --nasa-white: #f5f0e2;
+      --nasa-gray: #d8d0bc;
+      --nasa-dark-gray: #282317;
+      --nasa-black: #000000;
+
+      /* Space Themed Colors */
+      --deep-space: #050505;
+      --cosmic-blue: #100e08;
+      --star-gold: #ffd60a;
+      --nebula-purple: #7209b7;
+      --comet-blue: #4cc9f0;
+      --asteroid-orange: #f77f00;
+      --planet-green: #2a9d8f;
+      --ring-saturn: #e9c46a;
+
+      /* UI Colors */
+      --panel-bg: rgba(8, 7, 5, 0.92);
+      --panel-border: rgba(255, 214, 10, 0.3);
+      --button-primary: linear-gradient(135deg, #5c4615, #17130a);
+      --button-secondary: linear-gradient(135deg, #292419, #11100c);
+      --button-active: linear-gradient(135deg, #d3a938, #8b6718);
+      --button-hover: linear-gradient(135deg, #5c4615, #29200d);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: var(--deep-space);
+      font-family: 'Titillium Web', sans-serif;
+      color: var(--nasa-gray);
+    }
+
+    canvas { display: block; }
+
+    /* Mission Control panel - NASA themed */
+    .controls {
+      position: absolute;
+      top: 15px;
+      left: 15px;
+      background: var(--panel-bg);
+      color: var(--nasa-white);
+      border-radius: 6px;
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 20px rgba(11, 61, 145, 0.3);
+      min-width: 180px;
+      max-height: 350px;
+      overflow: hidden;
+      transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      font-size: 11px;
+      font-family: 'Titillium Web', sans-serif;
+    }
+
+    .control-group {
+      margin-bottom: 6px;
+    }
+
+    .control-group label {
+      display: block;
+      margin-bottom: 2px;
+      font-size: 10px;
+      color: var(--nasa-gray);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-family: 'Titillium Web', sans-serif;
+    }
+
+    .control-group input[type="range"] {
+      width: 100%;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 2px;
+      outline: none;
+      margin-bottom: 2px;
+    }
+
+    .control-group input[type="range"]::-webkit-slider-thumb {
+      appearance: none;
+      width: 10px;
+      height: 10px;
+      background: var(--star-gold);
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 0 0 6px rgba(255, 214, 10, 0.5);
+    }
+
+    .control-group button {
+      background: var(--button-secondary);
+      color: var(--nasa-white);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 3px 6px;
+      border-radius: 3px;
+      cursor: pointer;
+      margin-right: 3px;
+      margin-bottom: 2px;
+      font-size: 9px;
+      font-family: 'Titillium Web', sans-serif;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      transform: translateZ(0); /* Enable hardware acceleration */
+    }
+
+    .follow-planet-btn {
+      background: linear-gradient(135deg, var(--star-gold), #ffa000);
+      color: var(--nasa-black);
+      border: 2px solid var(--star-gold);
+      padding: 10px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: 'Orbitron', monospace;
+      font-weight: 600;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      width: 100%;
+      margin-top: 15px;
+      box-shadow: 0 4px 15px rgba(255, 214, 10, 0.3);
+      transform: translateZ(0); /* Enable hardware acceleration */
+    }
+
+    .follow-planet-btn:hover {
+      background: linear-gradient(135deg, #ffa000, var(--star-gold));
+      transform: translateY(-3px) translateZ(0);
+      box-shadow: 0 8px 25px rgba(255, 214, 10, 0.5);
+    }
+
+    .follow-planet-btn.following {
+      background: linear-gradient(135deg, var(--nasa-red), #d32f2f);
+      color: var(--nasa-white);
+      border-color: var(--nasa-red);
+      box-shadow: 0 4px 15px rgba(252, 61, 33, 0.3);
+    }
+
+    .follow-planet-btn.following:hover {
+      background: linear-gradient(135deg, #d32f2f, var(--nasa-red));
+      box-shadow: 0 6px 20px rgba(252, 61, 33, 0.5);
+    }
+
+    .control-group button:hover {
+      background: var(--button-hover);
+      box-shadow: 0 0 10px rgba(11, 61, 145, 0.5);
+      transform: translateY(-1px);
+    }
+
+    .control-group button.active {
+      background: var(--button-active);
+      box-shadow: 0 0 10px rgba(252, 61, 33, 0.5);
+    }
+
+    .value-display {
+      font-family: 'Orbitron', monospace;
+      font-size: 9px;
+      color: var(--star-gold);
+      font-weight: 500;
+    }
+
+    /* Control panel header - NASA themed */
+    .control-header {
+      padding: 8px;
+      background: linear-gradient(135deg, var(--nasa-red), #d32f2f);
+      border-bottom: 1px solid var(--panel-border);
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.3s ease;
+    }
+
+    .control-header h3 {
+      margin: 0;
+      font-family: 'Orbitron', monospace;
+      font-weight: 700;
+      font-size: 11px;
+      color: var(--nasa-white);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .control-toggle-icon {
+      font-size: 14px;
+      transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    .control-content {
+      max-height: 300px;
+      overflow-y: auto;
+      transition: max-height 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94), padding 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      padding: 8px;
+    }
+
+    .controls.collapsed .control-content {
+      max-height: 0;
+      padding: 0 8px;
+    }
+
+    .controls.collapsed .control-toggle-icon {
+      transform: rotate(180deg);
+    }
+
+    /* Minimalist info panel */
+    .info {
+      position: absolute;
+      bottom: 15px;
+      left: 15px;
+      background: rgba(0, 29, 61, 0.85);
+      color: var(--nasa-white);
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(10px);
+      font-size: 10px;
+      font-family: 'Titillium Web', sans-serif;
+      max-width: 200px;
+    }
+
+    /* Improved celestial bodies panel */
+    .celestial-panel {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      background: var(--panel-bg);
+      color: var(--nasa-white);
+      border-radius: 6px;
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 4px 20px rgba(11, 61, 145, 0.3);
+      min-width: 180px;
+      max-height: 350px;
+      overflow: hidden;
+      transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      font-family: 'Titillium Web', sans-serif;
+    }
+
+    .celestial-header {
+      padding: 8px;
+      background: linear-gradient(135deg, var(--nasa-red), #d32f2f);
+      border-bottom: 1px solid var(--panel-border);
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: background 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    .celestial-header h4 {
+      margin: 0;
+      font-family: 'Orbitron', monospace;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--nasa-white);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .toggle-icon {
+      font-size: 16px;
+      transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    .celestial-content {
+      max-height: 290px;
+      overflow-y: auto;
+      transition: max-height 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    .celestial-panel.collapsed .celestial-content {
+      max-height: 0;
+    }
+
+    .celestial-panel.collapsed .toggle-icon {
+      transform: rotate(180deg);
+    }
+
+    .celestial-controls {
+      padding: 8px 12px;
+      background: rgba(0, 0, 0, 0.3);
+      border-bottom: 1px solid rgba(255, 214, 10, 0.2);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .label-toggle {
+      background: var(--button-secondary);
+      color: var(--nasa-white);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 4px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 10px;
+      font-family: 'Titillium Web', sans-serif;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      width: 100%;
+      transform: translateZ(0); /* Enable hardware acceleration */
+    }
+
+    .label-toggle:hover {
+      background: var(--button-hover);
+      box-shadow: 0 0 10px rgba(11, 61, 145, 0.5);
+      transform: translateY(-1px) translateZ(0);
+    }
+
+    .label-toggle.active {
+      background: linear-gradient(135deg, var(--star-gold), #ffa000);
+      color: var(--nasa-black);
+      box-shadow: 0 0 10px rgba(255, 214, 10, 0.5);
+    }
+
+    .planet-item {
+      padding: 8px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      cursor: pointer;
+      transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      font-size: 11px;
+      font-family: 'Titillium Web', sans-serif;
+      transform: translateZ(0); /* Enable hardware acceleration */
+    }
+
+    .planet-item:hover {
+      background: rgba(255, 214, 10, 0.1);
+      transform: translateX(5px) translateZ(0);
+      box-shadow: 0 2px 8px rgba(255, 214, 10, 0.2);
+    }
+
+    .planet-item strong {
+      font-family: 'Orbitron', monospace;
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    .planet-item.planet strong {
+      color: #64b5f6;
+    }
+
+    .planet-item.dwarf strong {
+      color: var(--star-gold);
+    }
+
+    .planet-item.asteroid strong {
+      color: var(--asteroid-orange);
+    }
+
+    .planet-item.tno strong {
+      color: var(--nebula-purple);
+    }
+
+    .category-header {
+      background: linear-gradient(135deg, var(--nasa-red), #d32f2f);
+      color: var(--nasa-white);
+      padding: 6px 12px;
+      margin: 8px 0 4px 0;
+      font-family: 'Orbitron', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      border-radius: 4px;
+      border: 1px solid var(--panel-border);
+    }
+
+    .planet-item small {
+      font-family: 'Titillium Web', sans-serif;
+      font-weight: 400;
+      opacity: 0.8;
+    }
+
+    /* Planet name labels in 3D space */
+    .planet-label {
+      position: absolute;
+      background: rgba(11, 61, 145, 0.9);
+      color: var(--nasa-white);
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-family: 'Orbitron', monospace;
+      font-size: 10px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      pointer-events: none;
+      border: 1px solid rgba(255, 214, 10, 0.5);
+      backdrop-filter: blur(5px);
+      z-index: 1000;
+      transition: opacity 0.3s ease;
+    }
+
+    /* Moon name labels in 3D space */
+    .moon-label {
+      position: absolute;
+      background: rgba(252, 61, 33, 0.9);
+      color: var(--nasa-white);
+      padding: 1px 4px;
+      border-radius: 2px;
+      font-family: 'Titillium Web', sans-serif;
+      font-size: 8px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      pointer-events: none;
+      border: 1px solid rgba(255, 214, 10, 0.4);
+      backdrop-filter: blur(3px);
+      z-index: 999;
+      transition: opacity 0.3s ease;
+    }
+
+    /* Custom scrollbar */
+    .celestial-content::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .celestial-content::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 2px;
+    }
+
+    .celestial-content::-webkit-scrollbar-thumb {
+      background: var(--star-gold);
+      border-radius: 2px;
+    }
+
+    /* Custom scrollbar for mission control */
+    .control-content::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .control-content::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 2px;
+    }
+
+    .control-content::-webkit-scrollbar-thumb {
+      background: var(--star-gold);
+      border-radius: 2px;
+    }
+
+    /* Special Events Panel - positioned directly below Celestial Bodies panel */
+    #specialEventsControls {
+      position: absolute;
+      right: 15px; /* Initial position, will be updated by JavaScript */
+      left: auto;
+      top: 380px; /* Initial position, will be updated by JavaScript */
+      background: var(--panel-bg);
+      color: var(--nasa-white);
+      border-radius: 6px;
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 4px 20px rgba(11, 61, 145, 0.3);
+      min-width: 180px;
+      max-height: 350px;
+      overflow: hidden;
+      transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      font-size: 11px;
+      font-family: 'Titillium Web', sans-serif;
+    }
+
+    /* UI Hide/Show functionality */
+    .ui-hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-20px);
+      transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    /* Floating Music Control */
+    .floating-music-control {
+      position: fixed;
+      bottom: 80px;
+      right: 20px;
+      z-index: 999;
+      display: flex;
+      gap: 8px;
+    }
+
+    .floating-music-btn {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: 2px solid var(--star-gold);
+      background: var(--panel-bg);
+      color: var(--star-gold);
+      font-size: 18px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 15px rgba(11, 61, 145, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Titillium Web', sans-serif;
+    }
+
+    .floating-music-btn:hover {
+      background: linear-gradient(135deg, rgba(255, 214, 10, 0.9), rgba(255, 193, 7, 0.9));
+      color: var(--deep-space);
+      transform: scale(1.1);
+      box-shadow: 0 6px 20px rgba(255, 214, 10, 0.4);
+    }
+
+    .floating-music-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Mobile responsiveness for floating controls */
+    @media (max-width: 768px) {
+      .floating-music-control {
+        bottom: 70px;
+        right: 15px;
+      }
+
+      .floating-music-btn {
+        width: 45px;
+        height: 45px;
+        font-size: 16px;
+      }
+    }
+
+    #showUIBtn {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      background: var(--panel-bg);
+      color: var(--nasa-white);
+      border: 1px solid var(--panel-border);
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-family: 'Titillium Web', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 20px rgba(11, 61, 145, 0.3);
+      display: none;
+      transition: all 0.3s ease;
+      z-index: 1001;
+    }
+
+    #showUIBtn:hover {
+      background: linear-gradient(135deg, rgba(252, 61, 33, 0.9), rgba(11, 61, 145, 0.9));
+      transform: scale(1.05);
+    }
+
+    /* Planet Information Card */
+    .planet-info-card {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: linear-gradient(135deg, var(--panel-bg), rgba(11, 61, 145, 0.95));
+      color: var(--nasa-white);
+      border-radius: 12px;
+      border: 2px solid var(--panel-border);
+      backdrop-filter: blur(15px);
+      box-shadow: 0 8px 32px rgba(11, 61, 145, 0.4);
+      min-width: 400px;
+      max-width: 500px;
+      max-height: 80vh;
+      z-index: 2000;
+      font-family: 'Titillium Web', sans-serif;
+      display: none;
+      animation: slideIn 0.3s ease-out;
+      overflow: hidden;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translate(-50%, -60%);
+      }
+      to {
+        opacity: 1;
+        transform: translate(-50%, -50%);
+      }
+    }
+
+    .planet-info-header {
+      background: linear-gradient(135deg, var(--nasa-red), #d32f2f);
+      padding: 15px 20px;
+      border-radius: 10px 10px 0 0;
+      border-bottom: 2px solid var(--panel-border);
+      position: relative;
+      position: sticky;
+      top: 0;
+      z-index: 2001;
+    }
+
+    .planet-info-title {
+      margin: 0;
+      font-family: 'Orbitron', monospace;
+      font-weight: 700;
+      font-size: 24px;
+      color: var(--nasa-white);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .planet-type-badge {
+      background: rgba(255, 214, 10, 0.9);
+      color: var(--nasa-black);
+      padding: 4px 8px;
+      border-radius: 20px;
+      font-family: 'Titillium Web', sans-serif;
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 15px;
+      right: 20px;
+      background: none;
+      border: none;
+      color: var(--nasa-white);
+      font-size: 24px;
+      cursor: pointer;
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      transition: all 0.3s ease;
+    }
+
+    .close-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: scale(1.1);
+    }
+
+    .planet-info-content {
+      padding: 20px;
+      max-height: calc(80vh - 80px);
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    /* Custom scrollbar for planet info card */
+    .planet-info-content::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .planet-info-content::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 2px;
+    }
+
+    .planet-info-content::-webkit-scrollbar-thumb {
+      background: var(--star-gold);
+      border-radius: 2px;
+    }
+
+    .info-section {
+      margin-bottom: 20px;
+    }
+
+    .info-section h4 {
+      margin: 0 0 10px 0;
+      font-family: 'Orbitron', monospace;
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--star-gold);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      border-bottom: 1px solid var(--panel-border);
+      padding-bottom: 5px;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin-bottom: 15px;
+    }
+
+    .info-item {
+      background: rgba(0, 0, 0, 0.3);
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 214, 10, 0.2);
+    }
+
+    .info-item-label {
+      font-family: 'Orbitron', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--star-gold);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 5px;
+    }
+
+    .info-item-value {
+      font-family: 'Titillium Web', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--nasa-white);
+    }
+
+    .planet-description {
+      background: rgba(0, 0, 0, 0.4);
+      padding: 15px;
+      border-radius: 8px;
+      border-left: 4px solid var(--star-gold);
+      font-family: 'Titillium Web', sans-serif;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--nasa-gray);
+      margin-bottom: 15px;
+    }
+
+    .moons-section {
+      background: rgba(0, 29, 61, 0.6);
+      padding: 15px;
+      border-radius: 8px;
+      border: 1px solid var(--panel-border);
+    }
+
+    .moon-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      font-family: 'Titillium Web', sans-serif;
+    }
+
+    .moon-item:last-child {
+      border-bottom: none;
+    }
+
+    .moon-info-section {
+      flex: 1;
+    }
+
+    .moon-name {
+      font-weight: 600;
+      color: var(--nasa-white);
+      font-size: 13px;
+    }
+
+    .moon-info {
+      font-size: 11px;
+      color: var(--nasa-gray);
+      text-align: left;
+    }
+
+    .moon-follow-btn {
+      margin-left: 10px;
+    }
+
+    .follow-moon-btn {
+      background: linear-gradient(135deg, var(--comet-blue), #3498db);
+      color: var(--nasa-white);
+      border: 1px solid var(--comet-blue);
+      padding: 4px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-family: 'Titillium Web', sans-serif;
+      font-weight: 600;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      transition: all 0.3s ease;
+    }
+
+    .follow-moon-btn:hover {
+      background: linear-gradient(135deg, #3498db, var(--comet-blue));
+      transform: translateY(-1px);
+      box-shadow: 0 3px 10px rgba(76, 201, 240, 0.3);
+    }
+
+    .follow-sun-btn {
+      background: linear-gradient(135deg, var(--asteroid-orange), #ff6b35);
+      color: var(--nasa-white);
+      border: 1px solid var(--asteroid-orange);
+      padding: 6px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-family: 'Orbitron', monospace;
+      font-weight: 600;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      transition: all 0.3s ease;
+      width: 100%;
+      margin-top: 8px;
+    }
+
+    .follow-sun-btn:hover {
+      background: linear-gradient(135deg, #ff6b35, var(--asteroid-orange));
+      transform: translateY(-1px);
+      box-shadow: 0 3px 10px rgba(247, 127, 0, 0.4);
+    }
+
+    .eclipse-tour-btn {
+      background: linear-gradient(135deg, #1a1a1a, #333333);
+      color: var(--nasa-white);
+      border: 1px solid #444444;
+      padding: 3px 6px;
+      border-radius: 3px;
+      cursor: pointer;
+      font-family: 'Orbitron', monospace;
+      font-weight: 600;
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      transition: all 0.3s ease;
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .eclipse-tour-btn:hover {
+      background: linear-gradient(135deg, #333333, #1a1a1a);
+      transform: translateY(-1px);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.6);
+    }
+
+    .eclipse-tour-btn.active {
+      background: linear-gradient(135deg, #ff4444, #cc0000);
+      border-color: #ff4444;
+      box-shadow: 0 0 15px rgba(255, 68, 68, 0.4);
+    }
+
+    /* Tour button styling for Special Events panel */
+    .tour-btn {
+      background: linear-gradient(135deg, #1a1a1a, #333333);
+      color: var(--nasa-white);
+      border: 1px solid #444444;
+      padding: 8px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-family: 'Orbitron', monospace;
+      font-weight: 600;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .tour-btn:hover {
+      background: linear-gradient(135deg, #333333, #1a1a1a);
+      transform: translateY(-1px);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.6);
+    }
+
+    .tour-btn.active {
+      background: linear-gradient(135deg, #ff4444, #cc0000);
+      border-color: #ff4444;
+      box-shadow: 0 0 15px rgba(255, 68, 68, 0.4);
+    }
+
+    .eclipse-tour-info {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(135deg, rgba(0, 0, 0, 0.75), rgba(10, 10, 30, 0.6));
+  border: 1px solid rgba(255,214,10,0.12);
+  border-radius: 8px;
+  padding: 10px 12px;
+  text-align: left;
+  z-index: 2000;
+  width: min(700px, 85%);
+  max-width: 700px;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 6px 30px rgba(0,0,0,0.6);
+    }
+
+    .eclipse-info-content h3 {
+      font-family: 'Orbitron', monospace;
+      color: var(--star-gold);
+      margin: 0 0 8px 0;
+      font-size: 16px;
+      text-shadow: 0 0 10px rgba(255, 214, 10, 0.5);
+    }
+
+    .eclipse-phase-title {
+      font-family: 'Orbitron', monospace;
+      color: var(--nasa-white);
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .eclipse-phase-desc {
+      font-family: 'Titillium Web', sans-serif;
+      color: var(--nasa-gray);
+      font-size: 12px;
+      margin-bottom: 10px;
+      line-height: 1.3;
+    }
+
+    .eclipse-progress-bar {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 4px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .eclipse-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--star-gold), var(--nasa-red));
+      border-radius: 4px;
+      width: 0%;
+      transition: width 0.3s ease;
+      box-shadow: 0 0 10px rgba(255, 214, 10, 0.5);
+    }
+
+    .orbital-period-display {
+      background: linear-gradient(135deg, var(--nasa-blue), var(--cosmic-blue));
+      padding: 10px;
+      border-radius: 8px;
+      text-align: center;
+      margin-top: 15px;
+    }
+
+    .orbital-period-value {
+      font-family: 'Orbitron', monospace;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--star-gold);
+    }
+
+    .orbital-period-label {
+      font-family: 'Titillium Web', sans-serif;
+      font-size: 11px;
+      color: var(--nasa-gray);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .controls-info {
+      background: rgba(0, 0, 0, 0.3);
+      padding: 15px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 214, 10, 0.2);
+    }
+
+    .control-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      font-family: 'Titillium Web', sans-serif;
+    }
+
+    .control-item:last-child {
+      border-bottom: none;
+    }
+
+    .control-icon {
+      font-size: 16px;
+      width: 20px;
+      text-align: center;
+    }
+
+    .control-text {
+      font-size: 13px;
+      color: var(--nasa-gray);
+      line-height: 1.4;
+    }
+
+    .control-text strong {
+      color: var(--nasa-white);
+      font-weight: 600;
+    }
+
+    /* NASA-styled Footer */
+    .nasa-footer {
+      position: fixed;
+      bottom: 15px;
+      right: 15px;
+      background: none;
+      border: none;
+      backdrop-filter: none;
+      z-index: 1001;
+      padding: 5px 8px;
+    }
+
+    .footer-content {
+      text-align: right;
+      font-family: 'Orbitron', monospace;
+      font-size: 11px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.6);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+    }
+
+    .footer-content a {
+      color: rgba(255, 214, 10, 0.8);
+      text-decoration: none;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+    }
+
+    .footer-content a:hover {
+      color: rgba(255, 140, 66, 0.9);
+      text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.9);
+      transform: scale(1.05);
+    }
+
+    /* Chatbot Styles */
+    .chatbot-container {
+      position: fixed;
+      bottom: 80px;
+      right: 20px;
+      width: 350px;
+      max-height: 500px;
+      background: linear-gradient(135deg, var(--panel-bg), rgba(11, 61, 145, 0.95));
+      border: 1px solid var(--panel-border);
+      border-radius: 12px;
+      box-shadow: 0 8px 32px rgba(11, 61, 145, 0.4);
+      backdrop-filter: blur(15px);
+      display: flex;
+      flex-direction: column;
+      z-index: 1000;
+      transform: translateY(0);
+      transition: all 0.3s ease;
+    }
+
+    .chatbot-container.hidden {
+      transform: translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .chatbot-header {
+      background: linear-gradient(135deg, var(--nasa-red), #d32f2f);
+      padding: 15px;
+      border-radius: 10px 10px 0 0;
+      border-bottom: 2px solid var(--panel-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .chatbot-header h3 {
+      margin: 0;
+      font-family: 'Orbitron', monospace;
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--nasa-white);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .chatbot-close-btn {
+      background: none;
+      border: none;
+      color: var(--nasa-white);
+      font-size: 20px;
+      cursor: pointer;
+      width: 25px;
+      height: 25px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      transition: all 0.3s ease;
+    }
+
+    .chatbot-close-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: scale(1.1);
+    }
+
+    .chatbot-messages {
+      flex: 1;
+      padding: 15px;
+      overflow-y: auto;
+      max-height: 350px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .message {
+      padding: 10px 14px;
+      border-radius: 18px;
+      font-family: 'Titillium Web', sans-serif;
+      font-size: 14px;
+      line-height: 1.4;
+      max-width: 80%;
+    }
+
+    .message .chatbot-bullet-list {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .bot-message {
+      background: rgba(0, 29, 61, 0.8);
+      color: var(--nasa-white);
+      border: 1px solid rgba(255, 214, 10, 0.3);
+      align-self: flex-start;
+      border-bottom-left-radius: 5px;
+    }
+
+    .user-message {
+      background: linear-gradient(135deg, var(--nasa-blue), var(--cosmic-blue));
+      color: var(--nasa-white);
+      align-self: flex-end;
+      border-bottom-right-radius: 5px;
+    }
+
+    .chatbot-input-container {
+      display: flex;
+      padding: 15px;
+      gap: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    #chatbotInput {
+      flex: 1;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 20px;
+      padding: 10px 15px;
+      color: var(--nasa-white);
+      font-family: 'Titillium Web', sans-serif;
+      font-size: 14px;
+      outline: none;
+    }
+
+    #chatbotInput:focus {
+      border-color: var(--star-gold);
+      box-shadow: 0 0 0 2px rgba(255, 214, 10, 0.3);
+    }
+
+    #chatbotInput::placeholder {
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    #sendChatbotMessage {
+      background: linear-gradient(135deg, var(--star-gold), #ffa000);
+      color: var(--nasa-black);
+      border: none;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+    }
+
+    #sendChatbotMessage:hover {
+      background: linear-gradient(135deg, #ffa000, var(--star-gold));
+      transform: scale(1.05);
+    }
+
+    .chatbot-toggle-btn {
+      position: fixed;
+      bottom: 80px;
+      right: 20px;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--nasa-blue), var(--cosmic-blue));
+      border: 2px solid var(--star-gold);
+      color: var(--star-gold);
+      font-size: 24px;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(11, 61, 145, 0.4);
+      z-index: 999;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .chatbot-toggle-btn:hover {
+      background: linear-gradient(135deg, var(--cosmic-blue), var(--nasa-blue));
+      transform: scale(1.1);
+      box-shadow: 0 6px 20px rgba(255, 214, 10, 0.4);
+    }
+
+    /* Custom scrollbar for chatbot */
+    .chatbot-messages::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .chatbot-messages::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 2px;
+    }
+
+    .chatbot-messages::-webkit-scrollbar-thumb {
+      background: var(--star-gold);
+      border-radius: 2px;
+    }
+
+    /* Mobile responsiveness for chatbot */
+    @media (max-width: 768px) {
+      .chatbot-container {
+        width: calc(100% - 40px);
+        bottom: 90px;
+        right: 20px;
+      }
+
+      .chatbot-toggle-btn {
+        bottom: 90px;
+        right: 20px;
+        width: 50px;
+        height: 50px;
+        font-size: 20px;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="./reference-ui.css">
 </head>
 <body>
-  <main class="explorer">
-    <div id="scene" class="scene" role="application" aria-label="Interactive 3D solar system. Left-drag to orbit, right-drag to pan, use WASD to move, and scroll to zoom.">
-      <div class="scene-vignette" aria-hidden="true"></div>
-    </div>
+  <!-- Show UI Button (hidden by default) -->
+  <button id="showUIBtn">Show UI</button>
+  <div id="simulationRate" role="status" aria-live="polite">0.4x Slow</div>
 
-    <header class="topbar">
-      <a class="brand" href="#" aria-label="Solar Explorer home">
-        <span class="brand-mark" aria-hidden="true"><i></i></span>
-        <span class="brand-copy"><strong>SOLAR EXPLORER</strong><small>MISSION CONTROL · 01</small></span>
-      </a>
-      <div class="top-meta"><span class="live-dot"></span> SOL SYSTEM <span class="meta-divider">/</span> LOCAL SIMULATION</div>
-      <button id="resetView" class="icon-button" type="button" aria-label="Reset camera view" title="Reset view (R)">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 10a7.5 7.5 0 1 1 .8 5.2M4.5 10V4.8M4.5 10h5.2"/></svg>
+  <div class="quick-actions" role="group" aria-label="Quick simulation controls">
+    <button id="pauseBtn" class="quick-action-btn" type="button" aria-label="Pause simulation" aria-pressed="false" title="Pause simulation (Space)">
+      <svg class="quick-action-icon icon-pause" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M7 5h4v14H7zM15 5h4v14h-4z"></path>
+      </svg>
+      <svg class="quick-action-icon icon-play" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M8 5v14l11-7z"></path>
+      </svg>
+    </button>
+    <button id="resetBtn" class="quick-action-btn" type="button" aria-label="Reset view" title="Reset view (R)">
+      <svg class="quick-action-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 11a9 9 0 1 1 2.64 6.36M3 4v7h7"></path>
+      </svg>
+    </button>
+    <button id="flashlightBtn" class="quick-action-btn" type="button" aria-label="Turn flashlight on" aria-pressed="false" title="Flashlight (F)">
+      <svg class="quick-action-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M9 3h6l2 5-2 2v8l-3 3-3-3v-8L7 8zM9 8h6M10 12h4"></path>
+      </svg>
+    </button>
+  </div>
+
+  <div class="controls collapsed" id="uiControls">
+    <div class="control-header" onclick="toggleControlPanel()">
+      <h3>
+        <span class="control-heading-copy">
+          <small>FLIGHT SYSTEMS</small>
+          <span>Mission control</span>
+        </span>
+        <span class="control-status"><i></i> ONLINE</span>
+        <span class="control-toggle-icon">&gt;</span>
+      </h3>
+    </div>
+    <div class="control-content">
+      <div class="control-group">
+        <label>Orbit Speed</label>
+        <input type="range" id="speedControl" min="0" max="10" step="0.1" value="0.4">
+        <span id="speedValue" class="value-display">0.4x Slow</span>
+      </div>
+
+      <div class="control-group">
+        <label>Solar Glow</label>
+        <input type="range" id="bloomControl" min="0" max="1" step="0.05" value="0.5">
+        <span id="bloomValue" class="value-display">50%</span>
+      </div>
+
+      <div class="control-group">
+        <button id="hideUIBtn">Hide panels</button>
+      </div>
+
+      <div class="control-group">
+        <label>Camera Control</label>
+        <button id="stopFollowBtn" style="display: none;" class="active">🛑 Stop Follow</button>
+        <button id="followSunBtn" class="follow-sun-btn">Follow Sun</button>
+      </div>
+
+
+      <div class="control-group">
+        <label>Atmosphere</label>
+        <button id="musicBtn">🎵 Music</button>
+        <button id="muteMusicBtn" style="display: none;">🔇 Mute</button>
+        <input type="range" id="volumeControl" min="0" max="1" step="0.1" value="0.3" style="width: 80%; margin-top: 5px;">
+        <span id="volumeValue" class="value-display">30%</span>
+      </div>
+
+      <div class="control-group">
+        <label>Toggle</label>
+        <button id="orbitsBtn" class="active">Orbits</button>
+        <button id="moonsBtn" class="active">Moons</button>
+        <button id="cometsBtn" class="active">Comets</button>
+      </div>
+
+      <div class="control-group">
+        <label>Asteroid Belts</label>
+        <button id="allAsteroidsBtn" class="active">All Belts</button>
+        <button id="mainAsteroidsBtn" class="active">Main Belt</button>
+        <button id="trojansBtn" class="active">Trojans</button>
+        <button id="kuiperBtn" class="active">Kuiper</button>
+        <button id="scatteredBtn" class="active">Scattered</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="celestial-panel collapsed" id="celestialPanel">
+    <div class="celestial-header" onclick="toggleCelestialPanel()">
+      <h4>Celestial Bodies <span class="toggle-icon">&gt;</span></h4>
+    </div>
+    <div class="celestial-content">
+      <div class="celestial-controls">
+        <button id="labelToggle" class="label-toggle">Show Planet Names</button>
+        <button id="moonLabelToggle" class="label-toggle">Show Moon Names</button>
+      </div>
+      <div id="planetList"></div>
+    </div>
+  </div>
+
+  <button
+    type="button"
+    class="details-toggle"
+    id="togglePlanetInfo"
+    aria-label="Collapse planet details"
+    aria-controls="planetInfoCard"
+    aria-expanded="true"
+    hidden
+  >
+    <span class="details-chevron" aria-hidden="true"></span>
+  </button>
+  <!-- Planet Information Card -->
+  <div id="planetInfoCard" class="planet-info-card">
+    <div class="planet-info-header">
+      <h2 class="planet-info-title">
+        <span id="planetIcon">🪐</span>
+        <span id="planetName">SATURN</span>
+        <span id="planetTypeBadge" class="planet-type-badge">PLANET</span>
+      </h2>
+      <button class="close-btn" id="closePlanetInfo" type="button" aria-label="Close planet details">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18"></path>
+        </svg>
       </button>
-    </header>
-
-    <section class="intro" aria-label="Solar system overview">
-      <p class="eyebrow"><span>01</span> DEEP SPACE OBSERVATION</p>
-      <h1>Explore our<br><em>solar system.</em></h1>
-      <p class="intro-copy">A star, eight planets, and the worlds in between. Take the controls and find your orbit.</p>
-    </section>
-
-    <div class="control-rail">
-    <aside class="directory panel">
-      <div class="panel-heading">
-        <div><p class="section-label">NAVIGATION</p><h2>Celestial bodies</h2></div>
-        <button id="labelsToggle" class="text-button" type="button" aria-pressed="false">Labels off</button>
-      </div>
-      <div id="bodyList" class="body-list" aria-label="Select a celestial body"></div>
-    </aside>
-
-    <section class="mission panel" aria-label="Mission controls">
-      <div class="panel-heading">
-        <div><p class="section-label">FLIGHT SYSTEMS</p><h2>Mission control</h2></div>
-        <div class="mission-heading-actions">
-          <span class="system-status"><i></i> ONLINE</span>
-          <button id="missionToggle" class="text-button" type="button" aria-expanded="false">Open</button>
-        </div>
-      </div>
-      <div id="missionContent" class="mission-content" hidden>
-        <label class="range-control" for="speedControl">
-          <span>ORBIT SPEED <output id="speedValue">1.0×</output></span>
-          <input id="speedControl" type="range" min="0" max="3" step="0.1" value="1">
-        </label>
-        <label class="range-control" for="glowControl">
-          <span>SOLAR GLOW <output id="glowValue">70%</output></span>
-          <input id="glowControl" type="range" min="20" max="140" step="5" value="70">
-        </label>
-        <div class="button-row">
-          <button id="pauseBtn" class="control-button" type="button"><span id="pauseIcon">Ⅱ</span><span id="pauseLabel">Pause</span></button>
-          <button id="stopFollowBtn" class="control-button" type="button">Stop follow</button>
-          <button id="hideUiBtn" class="control-button" type="button">Hide panels</button>
-        </div>
-        <div class="toggle-grid">
-          <button class="toggle-button is-active" data-toggle="orbits" type="button" aria-pressed="true"><i class="toggle-icon orbit-icon"></i>Orbit paths</button>
-          <button class="toggle-button is-active" data-toggle="moons" type="button" aria-pressed="true"><i class="toggle-icon moon-icon"></i>Moons</button>
-          <button class="toggle-button is-active" data-toggle="belts" type="button" aria-pressed="true"><i class="toggle-icon belt-icon"></i>Asteroid belts</button>
-          <button class="toggle-button is-active" data-toggle="comets" type="button" aria-pressed="true"><i class="toggle-icon comet-icon"></i>Comets</button>
-        </div>
-      </div>
-    </section>
-
-    <section class="events panel" aria-label="Special events">
-      <div class="panel-heading">
-        <div><p class="section-label">GUIDED OBSERVATION</p><h2>Special events</h2></div>
-      </div>
-      <p class="panel-copy">Explore how orbital alignment creates an eclipse.</p>
-      <div class="button-row event-buttons">
-        <button id="solarTourBtn" class="event-button" type="button">Solar eclipse tour</button>
-        <button id="lunarTourBtn" class="event-button" type="button">Lunar eclipse tour</button>
-      </div>
-      <div id="tourCard" class="tour-card" hidden>
-        <div class="tour-card-top"><span id="tourKind">SOLAR ECLIPSE</span><button id="closeTourBtn" class="close-button" type="button" aria-label="Close tour">×</button></div>
-        <h3 id="tourTitle"></h3>
-        <p id="tourDescription"></p>
-        <div class="progress-track"><span id="tourProgress"></span></div>
-      </div>
-    </section>
     </div>
-
-    <div id="infoBackdrop" class="info-backdrop" aria-hidden="true" hidden></div>
-    <aside id="infoCard" class="info-card panel" role="dialog" aria-labelledby="bodyName" aria-live="polite" hidden>
-      <div class="card-header">
-        <div class="card-topline"><span id="bodyCategory">G2V · MAIN SEQUENCE</span><span id="bodyIndex">01 / 12</span></div>
-        <button id="closeInfoBtn" class="close-button" type="button" aria-label="Close body information">×</button>
+    <div class="planet-info-content">
+      <div class="info-section">
+        <div class="info-grid">
+          <div class="info-item">
+            <div class="info-item-label">Orbital Period</div>
+            <div class="info-item-value" id="orbitalPeriod">29 years</div>
+          </div>
+          <div class="info-item">
+            <div class="info-item-label">Size (Relative to Earth)</div>
+            <div class="info-item-value" id="sizeRelative">1.7x Earth</div>
+          </div>
+          <div class="info-item">
+            <div class="info-item-label">Distance from Sun</div>
+            <div class="info-item-value" id="distanceFromSun">31 AU</div>
+          </div>
+          <div class="info-item">
+            <div class="info-item-label">Discovery Year</div>
+            <div class="info-item-value" id="discoveryYear">Ancient</div>
+          </div>
+        </div>
       </div>
-      <h2 id="bodyName">The Sun</h2>
-      <p id="bodyDescription">The star at the heart of our system. Its gravity keeps the planets in their paths, and its light reaches every world.</p>
-      <div class="card-stats">
-        <div><span>DIAMETER</span><strong id="bodyDiameter">1.39 million km</strong></div>
-        <div><span>FROM THE SUN</span><strong id="bodyDistance">Centre</strong></div>
-      </div>
-      <div id="moonsSummary" class="moons-summary"></div>
-      <button id="followBodyBtn" class="follow-body" type="button">FOLLOW SELECTED BODY</button>
-    </aside>
 
-    <section id="chatPanel" class="chat-panel panel" aria-label="Offline space guide" hidden>
-      <div class="chat-heading"><div><p class="section-label">OFFLINE FIELD GUIDE</p><h2>Ask about space</h2></div><button id="closeChatBtn" class="close-button" type="button" aria-label="Close guide">×</button></div>
-      <div id="chatMessages" class="chat-messages" aria-live="polite"><p class="guide-message">I can answer quick questions about the planets and the objects in this model.</p></div>
-      <form id="chatForm" class="chat-form">
-        <input id="chatInput" type="text" autocomplete="off" placeholder="Ask about a planet…" aria-label="Question for the space guide">
-        <button type="submit" aria-label="Send question">↗</button>
-      </form>
-    </section>
-    <button id="chatToggle" class="chat-toggle" type="button" aria-expanded="false">SPACE GUIDE <span>+</span></button>
-
-    <footer class="bottom-bar">
-      <div class="look-hint"><span class="mouse-icon" aria-hidden="true"><i></i></span><span>LEFT DRAG ORBIT <b>·</b> RIGHT DRAG PAN <b>·</b> WASD MOVE <b>·</b> R RESET</span></div>
-      <div class="motion-controls">
-        <span id="cameraMode" class="camera-mode">FREE CAMERA</span>
-        <button id="motionToggle" class="motion-button" type="button" aria-pressed="false"><span id="motionIcon">Ⅱ</span><span id="motionLabel">PAUSE</span></button>
+      <div class="info-section">
+        <div class="planet-description" id="planetDescription">
+          Famous for its prominent ring system. Less dense than water. Has 146 known moons.
+        </div>
       </div>
-      <p class="scale-note">Distances and sizes are simplified for exploration.</p>
-    </footer>
-    <button id="showUiBtn" class="show-ui" type="button" hidden>Show panels</button>
-    <div id="sceneError" class="scene-error" role="alert" hidden></div>
-    <div id="sceneNotice" class="scene-notice" role="status" hidden></div>
-  </main>
-  <script src="./vendor/three.min.js"></script>
-  <script src="./main.js"></script>
+
+      <div class="info-section" id="moonsSection">
+        <h4>🌙 Moons (<span id="moonCount">9</span>)</h4>
+        <div class="moons-section" id="moonsContainer">
+          <!-- Moon items will be populated dynamically -->
+        </div>
+      </div>
+
+      <div class="info-section">
+        <h4>🎮 Controls</h4>
+        <div class="controls-info">
+          <div class="control-item">
+            <div class="control-icon">🖱️</div>
+            <div class="control-text">
+              <strong>Mouse:</strong> Orbit around object
+            </div>
+          </div>
+          <div class="control-item">
+            <div class="control-icon">🔄</div>
+            <div class="control-text">
+              <strong>Scroll:</strong> Zoom in/out
+            </div>
+          </div>
+          <div class="control-item">
+            <div class="control-icon">⌨️</div>
+            <div class="control-text">
+              <strong>R key or Reset:</strong> Stop following
+            </div>
+          </div>
+          <div class="control-item">
+            <div class="control-icon">💫</div>
+            <div class="control-text">
+              <strong>O key:</strong> Toggle glowing orbits
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-section">
+        <button id="followPlanetBtn" class="follow-planet-btn">
+          🎯 FOLLOW PLANET
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden audio element for space music -->
+  <audio id="spaceMusic" loop preload="none">
+    <!-- Your custom Interstellar soundtrack -->
+    <source src="./3d-Solar-System-ThreeJS-main/public/textures/interstellar.mp3" type="audio/mpeg">
+    Your browser does not support the audio element.
+  </audio>
+
+  <script src="./standalone.js"></script>
+
+  <script>
+    function toggleCelestialPanel() {
+      const panel = document.getElementById('celestialPanel');
+      const icon = panel.querySelector('.toggle-icon');
+      panel.classList.toggle('collapsed');
+      icon.textContent = panel.classList.contains('collapsed') ? '>' : 'v';
+    }
+
+    function toggleControlPanel() {
+      const panel = document.getElementById('uiControls');
+      const icon = panel.querySelector('.control-toggle-icon');
+      panel.classList.toggle('collapsed');
+      icon.textContent = panel.classList.contains('collapsed') ? '>' : '×';
+    }
+  </script>
 </body>
 </html>

@@ -6,13 +6,15 @@
   "engines": {
     "node": ">=20.19.0"
   },
+  "dependencies": {
+    "three": "^0.177.0"
+  },
   "scripts": {
-    "start": "vite --host 127.0.0.1 --open",
-    "dev": "vite --host 127.0.0.1",
-    "build": "vite build",
-    "preview": "vite preview --host 127.0.0.1"
+    "build:standalone": "esbuild main.js --bundle --format=iife --target=es2020 --minify --outfile=standalone.js",
+    "build": "npm run build:standalone && vite build"
   },
   "devDependencies": {
+    "esbuild": "^0.28.2",
     "vite": "^7.0.0"
   }
 }
